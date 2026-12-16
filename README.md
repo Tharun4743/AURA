@@ -47,17 +47,16 @@ AURA provides a **100% air-gapped, single-runtime multimodal RAG workspace** tha
 
 - **Zero-Cloud Egress Enforcement**: OllamaInterceptor blocks any non-localhost/127.0.0.1 outbound requests, while Python sidecars run with TRANSFORMERS_OFFLINE=1 and HF_DATASETS_OFFLINE=1.
 - **Unified Embedded Persistence**: Stores document chunks, embeddings, chat sessions, settings, and audit logs in a single local SQLite database (ura.db) with an in-memory cosine-similarity index.
-- **Integrated Multimodal Sidecars**: Combines Apache PDFBox 3.0.2 for PDFs, aster-whisper (whisper_sidecar.py) for local audio transcription, and CLIP (clip_sidecar.py) for visual asset indexing.
+- **Integrated Multimodal Sidecars**: Combines Apache PDFBox 3.0.2 for PDFs, `faster-whisper` (`whisper_sidecar.py`) for local audio transcription, and CLIP (`clip_sidecar.py`) for visual asset indexing.
 - **Dual Desktop & Web Delivery**: Packages as a sandboxed Electron 31 desktop app (contextIsolation: true, sandbox: true) alongside a proxied React 19 + Vite web interface.
 
 ---
 
 ## Technical Approach & System Architecture
 
-AURA coordinates a sandboxed **Electron 31** / **React 19** frontend with a **Java 21 / Spring Boot 3.3.0** core over REST and WebSockets (/ws/chat), delegating inference to local **Ollama** (llama3, 
-omic-embed-text) and offline Python sidecars.
+AURA coordinates a sandboxed **Electron 31** / **React 19** frontend with a **Java 21 / Spring Boot 3.3.0** core over REST and WebSockets (/ws/chat), delegating inference to local **Ollama** (`llama3`, `nomic-embed-text`) and offline Python sidecars.
 
-`mermaid
+```mermaid
 flowchart TD
     Client["Client UI (Electron 31 / React 19 + Vite)"] -->|REST & WebSocket /ws/chat| Core["Spring Boot 3.3 Core (Java 21)"]
     Core -->|Async Worker| PDF["Apache PDFBox 3.0.2 Chunker (500 / 100 overlap)"]
@@ -68,14 +67,14 @@ flowchart TD
     Ollama --> Store
     Whisper --> Store
     CLIP --> Store
-`
+```
 
 ---
 
 ## Impact
 
 - **Sovereign Data Privacy**: Enables teams and individuals to query sensitive PDFs, voice notes, and images with zero external network egress.
-- **Zero-Database-Server Footprint**: Eliminates external vector DB setup by unifying vectors, metadata, chat history, and audit logs inside ura.db.
+- **Zero-Database-Server Footprint**: Eliminates external vector DB setup by unifying vectors, metadata, chat history, and audit logs inside `aura.db`.
 - **Verifiable Grounding**: Returns document- and page-level source citations with real-time token streaming and scoped Files Brain filtering.
 
 ---
