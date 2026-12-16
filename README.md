@@ -32,6 +32,54 @@ flowchart LR
 
 ---
 
+## Existing Solutions & Critical Gaps
+
+- **Cloud-Dependent AI Assistants**: Most RAG and multimodal assistants transmit sensitive documents, audio recordings, and images to external APIs, violating air-gapped, institutional, or privacy-strict environments.
+- **Fragmented Multimodal Tooling**: Existing local setups often require separate tools for PDF parsing, speech-to-text, image indexing, and chat, lacking a unified interface and shared provenance.
+- **Heavy Infrastructure Overhead**: Many self-hosted RAG stacks depend on external vector databases, Dockerized services, or complex multi-container orchestration rather than a single embedded runtime.
+- **Unverified Outbound Egress**: Standard LLM clients rarely enforce network-level localhost guards, leaving room for accidental telemetry or external model calls.
+
+---
+
+## Proposed Solution
+
+AURA provides a **100% air-gapped, single-runtime multimodal RAG workspace** that runs document ingestion, vector search, audio transcription, vision indexing, and LLM streaming entirely on-device:
+
+- **Zero-Cloud Egress Enforcement**: OllamaInterceptor blocks any non-localhost/127.0.0.1 outbound requests, while Python sidecars run with TRANSFORMERS_OFFLINE=1 and HF_DATASETS_OFFLINE=1.
+- **Unified Embedded Persistence**: Stores document chunks, embeddings, chat sessions, settings, and audit logs in a single local SQLite database (ura.db) with an in-memory cosine-similarity index.
+- **Integrated Multimodal Sidecars**: Combines Apache PDFBox 3.0.2 for PDFs, aster-whisper (whisper_sidecar.py) for local audio transcription, and CLIP (clip_sidecar.py) for visual asset indexing.
+- **Dual Desktop & Web Delivery**: Packages as a sandboxed Electron 31 desktop app (contextIsolation: true, sandbox: true) alongside a proxied React 19 + Vite web interface.
+
+---
+
+## Technical Approach & System Architecture
+
+AURA coordinates a sandboxed **Electron 31** / **React 19** frontend with a **Java 21 / Spring Boot 3.3.0** core over REST and WebSockets (/ws/chat), delegating inference to local **Ollama** (llama3, 
+omic-embed-text) and offline Python sidecars.
+
+`mermaid
+flowchart TD
+    Client["Client UI (Electron 31 / React 19 + Vite)"] -->|REST & WebSocket /ws/chat| Core["Spring Boot 3.3 Core (Java 21)"]
+    Core -->|Async Worker| PDF["Apache PDFBox 3.0.2 Chunker (500 / 100 overlap)"]
+    Core -->|OllamaInterceptor Localhost Guard| Ollama["Local Ollama (llama3 & nomic-embed-text)"]
+    Core -->|Offline Env Guards| Whisper["faster-whisper Sidecar (whisper_sidecar.py)"]
+    Core -->|Offline Env Guards| CLIP["CLIP Sidecar (clip_sidecar.py)"]
+    PDF --> Store["In-Memory Cosine Index & SQLite (aura.db)"]
+    Ollama --> Store
+    Whisper --> Store
+    CLIP --> Store
+`
+
+---
+
+## Impact
+
+- **Sovereign Data Privacy**: Enables teams and individuals to query sensitive PDFs, voice notes, and images with zero external network egress.
+- **Zero-Database-Server Footprint**: Eliminates external vector DB setup by unifying vectors, metadata, chat history, and audit logs inside ura.db.
+- **Verifiable Grounding**: Returns document- and page-level source citations with real-time token streaming and scoped Files Brain filtering.
+
+---
+
 ## ✨ Key Features
 
 - **Strict Zero-Cloud Egress**: Enforces localhost-only network boundaries via `OllamaInterceptor` (blocking any non-`localhost`/`127.0.0.1` outbound requests) and offline Python execution (`TRANSFORMERS_OFFLINE=1`, `HF_DATASETS_OFFLINE=1`).
