@@ -1,23 +1,103 @@
-# AURA — Electron + Spring Boot + React Desktop & Web Workspace
+<div align="center">
 
-[![Electron](https://img.shields.io/badge/Desktop-Electron_31-47848F?style=flat-square&logo=electron&logoColor=white)](https://www.electronjs.org/)
-[![Spring Boot](https://img.shields.io/badge/Backend-Java_Spring_Boot-6DB33F?style=flat-square&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
-[![React](https://img.shields.io/badge/Frontend-React_%2B_Vite_%2B_Tailwind_v4-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
+# 🧠 AURA — AI Unified Retrieval Assistant
 
-An **Electron (`^31.0.0`)** desktop app (`desktop/`) and **Vite + React + Tailwind CSS v4** web app (`web/`) backed by a **Java Spring Boot** backend (`desktop/src/backend`).
+**100% Air-Gapped Local Multimodal RAG Assistant & Sovereign AI with Zero-Cloud Egress**
+
+[![Live Demo](https://img.shields.io/badge/Showcase_&_Portfolio-10B981?style=for-the-badge&logo=vercel&logoColor=white)](https://tharunkumark4743.netlify.app)
+[![Electron](https://img.shields.io/badge/Electron-31-47848F?style=for-the-badge&logo=electron&logoColor=white)](https://www.electronjs.org/)
+[![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.3-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![Java](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://openjdk.org/)
+[![License](https://img.shields.io/badge/License-Proprietary-DC2626?style=for-the-badge)](LICENSE.md)
+
+</div>
 
 ---
 
-## ⚙️ Technical Approach & System Architecture
+## 🖼️ Visual Preview & System Architecture
+
+AURA unifies an **Electron 31** desktop shell and a **React 19 + Tailwind CSS v4** web interface over a **Java 21 / Spring Boot 3.3** backend, executing all document parsing, vector indexing, audio transcription, vision embedding, and LLM inference strictly on-device.
 
 ```mermaid
-graph TD
-    Desktop["Electron 31 Desktop (desktop/)"] --> Backend["Java Spring Boot Backend"]
-    Web["Vite + React + Tailwind v4 (web/)"] --> Backend
+flowchart LR
+    UI["Desktop (Electron 31) & Web UI (React 19 + Vite)"] -->|REST / WebSocket /ws/chat| API["Spring Boot 3.3 Core (Java 21)"]
+    API -->|Apache PDFBox 3.0| Chunk["Async Chunker (500 / 100 overlap)"]
+    API -->|Localhost Guard| Ollama["Ollama (llama3 & nomic-embed-text)"]
+    API -->|In-Memory Cosine Index| SQLite[("SQLite aura.db (Vectors, Chats, Logs)")]
+    API -->|Offline Sidecars| Py["Python Sidecars (faster-whisper & CLIP)"]
 ```
+
+> **Architecture & Technical Documentation:** [System Architecture](docs/ARCHITECTURE.md) · [RAG Pipeline](docs/RAG_PIPELINE.md) · [Benchmarks](docs/BENCHMARKS.md) · [Technical Report (PDF)](REPORT.pdf)
+
+---
+
+## ✨ Key Features
+
+- **Strict Zero-Cloud Egress**: Enforces localhost-only network boundaries via `OllamaInterceptor` (blocking any non-`localhost`/`127.0.0.1` outbound requests) and offline Python execution (`TRANSFORMERS_OFFLINE=1`, `HF_DATASETS_OFFLINE=1`).
+- **Asynchronous Document Ingestion & Provenance**: Parses PDFs in background worker threads with Apache PDFBox 3.0.2 and sliding-window chunking, returning grounded source citations by document and page.
+- **Multimodal Audio & Vision Sidecars**: Transcribes local voice recordings using `faster-whisper` (`whisper_sidecar.py`) and indexes visual assets using `CLIP` (`clip_sidecar.py`) with `nomic-embed-text` fallback.
+- **Unified Embedded SQLite Vector Store**: Persists embeddings, document metadata, chat sessions, settings, and audit logs inside `aura.db` with an in-memory cosine-similarity search index—requiring no external database server.
+- **Real-Time Streaming & Scoped RAG**: Streams token-by-token responses over WebSockets (`/ws/chat`) with a `Files Brain` toggle, single-document filtering, dark/light theme support, and local audit trails.
+- **Cross-Platform Desktop & Web Modes**: Ships as a sandboxed Electron 31 desktop application (`contextIsolation: true`, `sandbox: true`, Windows Appx/NSIS packaging) alongside a proxied Vite web workspace.
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Desktop Shell** | Electron 31, Electron Builder (Windows Appx & NSIS), ContextBridge |
+| **Frontend UI** | React 19, TypeScript 5.8, Vite 6, Tailwind CSS v4, Lucide Icons |
+| **Backend API & Streaming** | Java 21, Spring Boot 3.3.0 (Web, WebSocket, Data JPA, Validation), SpringDoc OpenAPI |
+| **Local LLM & Embeddings** | Ollama (`llama3`, `nomic-embed-text`) |
+| **Multimodal Sidecars** | Python, `faster-whisper`, Hugging Face `CLIP` (`clip-vit-base-patch32`), PyTorch, Pillow |
+| **Parsing & Persistence** | Apache PDFBox 3.0.2, SQLite (`sqlite-jdbc` + Hibernate Community Dialects) |
+
+---
+
+## 👤 Author & Links
+
+<table border="0" itemscope itemtype="https://schema.org/Person">
+  <tr>
+    <td width="130" align="center" valign="middle">
+      <img src="https://github.com/Tharun4743.png" width="105" style="border-radius: 6px;" alt="Tharunkumar K — Full Stack Developer & AI Systems Engineer at V.S.B. Engineering College" title="Tharunkumar K — V.S.B. Engineering College (VSBEC)" itemprop="image" />
+    </td>
+    <td>
+      <h3 itemprop="name">Tharunkumar K</h3>
+      <p>
+        <b itemprop="jobTitle">Full-Stack Systems Engineer &amp; AI/ML Developer</b> | <b>V.S.B. Engineering College (VSBEC)</b><br/>
+        🎓 <b>B.Tech in Information Technology</b> — <b>V.S.B. Engineering College, Karur</b> (Batch 2024–2028)<br/>
+        💼 <b>Full-Stack Engineering Intern</b> — <b>Neura Global</b> (Certificate ID: <code>NG/SIP/2026/015</code>) · <b>Software Intern</b> — <b>Infosys Springboard</b><br/>
+        🏆 <b>1st Place Winner</b> — <b>Code Thugs 2K26</b> | 🥉 <b>3rd Prize</b> — <b>Neural Minds AI/ML Hackathon</b><br/>
+        🇮🇳 <b>National Finalist</b> — <b>Odoo × NMIT 2026 &amp; India Innovates 2026</b> | 🚀 <b>SIH 2025 &amp; 2026 Top 50 Nominee</b>
+      </p>
+      <p>
+        🚀 <b>Flagship Engineering Systems:</b><br/>
+        • ⚡ <b>GOAT Code Editor (GOAT-CE)</b> — Real-Time Collaborative Web IDE, WebRTC Voice Mesh &amp; AI &nbsp;<a href="https://github.com/Tharun4743/GOAT-CE"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>&nbsp;<a href="https://goatcode-editor.onrender.com"><img src="https://img.shields.io/badge/Live_Demo-10B981?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo" /></a><br/>
+        • 🏛️ <b>VSBEC IT Vault (TaskManager)</b> — Institutional Task Governance, Coding Sandbox &amp; LeetCode/GitHub Sync &nbsp;<a href="https://github.com/Tharun4743/taskmanager"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>&nbsp;<a href="https://taskmanagervsbec.vercel.app/"><img src="https://img.shields.io/badge/Live_Demo-10B981?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo" /></a><br/>
+        <a href="https://tharunkumark4743.netlify.app/"><img src="https://img.shields.io/badge/Portfolio-0284c7?style=flat-square&logo=googlechrome&logoColor=white" alt="Portfolio" /></a>&nbsp;
+        <a href="https://github.com/Tharun4743"><img src="https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub" /></a>&nbsp;
+        <a href="https://www.linkedin.com/in/tharunkumark4743"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=flat-square&logo=linkedin&logoColor=white" alt="LinkedIn" /></a>&nbsp;
+        <a href="https://leetcode.com/u/Tharunkumar__K/"><img src="https://img.shields.io/badge/LeetCode-FFA116?style=flat-square&logo=leetcode&logoColor=white" alt="LeetCode" /></a>&nbsp;
+        <a href="mailto:tharunkumark42007@gmail.com"><img src="https://img.shields.io/badge/Email-EA4335?style=flat-square&logo=gmail&logoColor=white" alt="Email" /></a>
+      </p>
+    </td>
+  </tr>
+</table>
 
 ---
 
 ## 🔒 License
 
-Governed by [LICENSE.md](LICENSE.md). • [Technical Report](REPORT.pdf)
+Copyright © 2024–2026 **Tharunkumar K**. All Rights Reserved. Governed by the proprietary terms in [LICENSE.md](LICENSE.md).
+
+<!--
+SEO & Recruiter Metadata:
+Project: AURA (AI Unified Retrieval Assistant)
+Author: Tharunkumar K (Tharun4743) — B.Tech IT, V.S.B. Engineering College (VSBEC), Karur
+Role Keywords: Full-Stack Systems Engineer, AI/ML Developer, Java Spring Boot Developer, Electron Desktop Engineer, Local RAG Systems Architect
+Tech Keywords: Air-Gapped RAG, Sovereign AI, Zero-Cloud Egress, Electron 31, Java 21, Spring Boot 3, React 19, Vite, Tailwind CSS v4, Ollama, LLaMA 3, nomic-embed-text, SQLite Vector Search, Apache PDFBox, faster-whisper, CLIP, WebSocket Streaming
+Repository: https://github.com/Tharun4743/AURA
+Portfolio: https://tharunkumark4743.netlify.app
+-->
